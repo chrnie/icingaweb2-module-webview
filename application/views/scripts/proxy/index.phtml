@@ -1,0 +1,23 @@
+<?php /** @var \Icinga\Web\View $this */ ?>
+<div id="webview-container">
+    <iframe
+        id="webview-frame"
+        src="<?= $this->escape($this->fetchUrl->getAbsoluteUrl()) ?>"
+        frameborder="0"
+        allowfullscreen
+        title="<?= $this->escape($this->label) ?>"
+    ></iframe>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('webview-frame');
+
+    function resize() {
+        var top = frame.getBoundingClientRect().top;
+        frame.style.height = Math.max(200, window.innerHeight - top) + 'px';
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+})();
+</script>

@@ -1,0 +1,26 @@
+/**
+ * webview module styles
+ *
+ * Height is set dynamically via JavaScript in index.phtml so it fills exactly
+ * the space between the iframe's top edge and the bottom of the viewport,
+ * regardless of IW2 theme, header height or sidebar configuration.
+ */
+
+/* Remove default content padding so the iframe sits flush */
+#layout #main .container {
+    padding: 0;
+    overflow: hidden;
+}
+
+#webview-container {
+    width: 100%;
+    overflow: hidden;
+
+    iframe#webview-frame {
+        display: block;
+        width: 100%;
+        border: none;
+        /* height is set by JS – default keeps it visible before JS runs */
+        height: 80vh;
+    }
+}

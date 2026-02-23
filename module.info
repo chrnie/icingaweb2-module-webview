@@ -1,0 +1,5 @@
+Name: webview
+Version: 0.1.0
+Description: Embed external web applications inside Icinga Web 2 via server-side proxy
+Min-Icingaweb: 2.9.0
+Keywords: webview, proxy, iframe, embed
