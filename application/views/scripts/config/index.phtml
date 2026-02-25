@@ -1,0 +1,40 @@
+<?php /** @var \Icinga\Web\View $this */ ?>
+
+<div class="controls">
+    <a href="<?= $this->baseUrl('webview/config/edit') ?>" class="button-like icon-plus">
+        Add Web View
+    </a>
+</div>
+
+<?php if (!count($this->webviews)): ?>
+    <p class="nothing-to-display">No web views configured yet.</p>
+<?php else: ?>
+<table class="common-table table-row-selectable">
+    <thead>
+        <tr>
+            <th>Label</th>
+            <th>Name</th>
+            <th>URL</th>
+            <th>Restrict to Groups</th>
+            <th>SSL</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($this->webviews as $name => $cfg): ?>
+        <tr>
+            <td><?= $this->escape($cfg->get('label', $name)) ?></td>
+            <td><code><?= $this->escape($name) ?></code></td>
+            <td><code><?= $this->escape($cfg->get('url', '')) ?></code></td>
+            <td><?= $this->escape($cfg->get('groups') ?: '—') ?></td>
+            <td><?= $cfg->get('verify_ssl', '1') === '1' ? 'on' : '<span class="state-critical">off</span>' ?></td>
+            <td>
+                <a href="<?= $this->baseUrl('webview/config/edit?name=' . rawurlencode($name)) ?>">Edit</a>
+                &nbsp;|&nbsp;
+                <a href="<?= $this->baseUrl('webview/config/remove?name=' . rawurlencode($name)) ?>">Remove</a>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+<?php endif; ?>

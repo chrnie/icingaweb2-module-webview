@@ -1,0 +1,10 @@
+<?php /** @var \Icinga\Web\View $this */ ?>
+
+<p>
+    Are you sure you want to remove the web view
+    <strong><?= $this->escape($this->label) ?></strong>?
+</p>
+
+<?= $this->form ?>
+
+<a href="<?= $this->baseUrl('webview/config/index') ?>">Cancel</a>

@@ -3,6 +3,7 @@
 namespace Icinga\Module\Webview\Controllers;
 
 use Icinga\Application\Config;
+use Icinga\Authentication\Auth;
 use Icinga\Exception\NotFoundError;
 use Icinga\Web\Controller;
 use Icinga\Web\Url;
@@ -30,6 +31,7 @@ class ProxyController extends Controller
 
         $viewName = $this->params->getRequired('view');
         $this->requireViewConfig($viewName);
+        $this->assertGroupAccess($viewName);
 
         $cfg = Config::module('webview')->getSection($viewName);
 
@@ -65,6 +67,7 @@ class ProxyController extends Controller
         $qs       = $this->params->get('qs', '');
 
         $this->requireViewConfig($viewName);
+        $this->assertGroupAccess($viewName);
 
         $cfg = Config::module('webview')->getSection($viewName);
 
@@ -416,5 +419,38 @@ HTML;
         if (! Config::module('webview')->hasSection($viewName)) {
             throw new NotFoundError('WebView "%s" is not configured', $viewName);
         }
+    }
+
+    /**
+     * Throws NotFoundError when the current user is not in any of the
+     * groups configured for the given view.  Uses 404 rather than 403
+     * to avoid revealing that the view exists at all.
+     */
+    private function assertGroupAccess(string $viewName): void
+    {
+        $groups = trim((string) Config::module('webview')->getSection($viewName)->get('groups', ''));
+
+        if ($groups === '') {
+            return; // No restriction configured
+        }
+
+        $allowed = array_filter(array_map('trim', explode(',', strtolower($groups))));
+        if (empty($allowed)) {
+            return;
+        }
+
+        try {
+            $userGroups = array_map('strtolower', (array) Auth::getInstance()->getUser()->getGroups());
+        } catch (\Exception $e) {
+            $userGroups = [];
+        }
+
+        foreach ($allowed as $group) {
+            if (in_array($group, $userGroups, true)) {
+                return; // User is member of at least one allowed group
+            }
+        }
+
+        throw new NotFoundError('Not found');
     }
 }
